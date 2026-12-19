@@ -209,7 +209,7 @@ linkified-subject {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 /* Gmail-like columns: [avatar | name | snippet] flex, then date, star,
@@ -386,10 +386,11 @@ html[dir="rtl"] .dropDown .arrow {
 .contactInitials,
 .contactAvatar {
   display: inline-block;
-  /* 30% smaller than the original 2.4em/1.2em sizing */
-  line-height: 1.68;
-  min-width: 1.68em;
-  border-radius: 0.84em;
+  /* 30% smaller than the original 2.4em/1.2em sizing, +20% after
+     deploy feedback (1.68 * 1.2 = 2.02) */
+  line-height: 2.02;
+  min-width: 2.02em;
+  border-radius: 1.01em;
   text-align: center;
   vertical-align: middle;
   color: #fff;

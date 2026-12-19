@@ -352,7 +352,7 @@ export function MessageHeader({
           React.createElement("ul", {
             is: "special-message-tags",
             msgid: id,
-            foldername: inView ? "" : shortFolderName,
+            foldername: "",
           }),
           snippet
         )
