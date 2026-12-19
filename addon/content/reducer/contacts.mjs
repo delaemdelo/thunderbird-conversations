@@ -13,6 +13,11 @@ import { messageActions } from "./reducerMessages.mjs";
  * The favicon fallback only exposes the domain, not the address.
  */
 function sha256Hex(str) {
+  if (!globalThis.crypto?.subtle) {
+    // Not a secure context — skip the hash-based services, the favicon
+    // fallback (no hashing needed) will still be tried.
+    return Promise.reject(new Error("crypto.subtle unavailable"));
+  }
   return crypto.subtle
     .digest("SHA-256", new TextEncoder().encode(str))
     .then((buf) =>
@@ -65,7 +70,14 @@ function loadRemoteAvatar(email) {
           Promise.reject()
         )
     )
-    .catch(() => null);
+    .catch((ex) => {
+      console.debug(
+        "conversations: no remote avatar for",
+        email,
+        ex?.message ?? ""
+      );
+      return null;
+    });
 }
 
 

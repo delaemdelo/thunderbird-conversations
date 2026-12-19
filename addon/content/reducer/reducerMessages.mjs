@@ -707,6 +707,12 @@ export const messagesSlice = RTK.createSlice({
         if (newMsg.from.contactId == payload.contactId) {
           newMsg.from = { ...msg.from, avatar: payload.url };
         }
+        // When the contact is not in the address book (contactId undefined),
+        // only the `from` avatar should be updated — otherwise every
+        // recipient without a contactId would match.
+        if (payload.contactId == undefined) {
+          return newMsg;
+        }
         for (let item of ["to", "cc", "bcc", "alternativeSender"]) {
           if (newMsg[item].length) {
             newMsg[item] = [];
