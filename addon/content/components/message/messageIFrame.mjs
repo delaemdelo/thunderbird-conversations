@@ -544,7 +544,7 @@ export class MessageIFrame extends React.Component {
         if (quoteLength > this.props.prefs.hideQuoteLength) {
           createToggleForNode(blockquote, {
             hideText: "\u2022\u2022\u2022",
-            showText: browser.i18n.getMessage("messageBody.hideQuotedText"),
+            showText: "\u2022\u2022\u2022",
             linkClass: "showhidequote",
             smallSize: this.props.prefs.tweakChrome
               ? this.props.defaultFontSize * this.props.tenPxFactor * 1.1
