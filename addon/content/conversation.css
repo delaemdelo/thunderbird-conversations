@@ -171,15 +171,25 @@ linkified-subject {
 }
 
 .message {
-  margin: 0 10px 3px;
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
+  margin: 0 10px 2px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   list-style-type: none;
+  background-color: light-dark(#f2f2f2, rgb(43, 43, 47));
+}
+
+.message.expanded,
+.message.with-details {
+  background-color: var(--application-background-color);
+  border-color: var(--border-color);
+}
+
+.message:hover {
+  border-color: light-dark(#dadce0, #4a4a4f);
 }
 
 .message:focus {
-  border: 1px solid var(--border-color);
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
   /* force shadow to the front */
   position: relative;
 }
@@ -189,17 +199,34 @@ linkified-subject {
 }
 
 .messageHeader {
-  margin: 0 0 5px;
-  padding: 0 10px;
-  line-height: 3;
+  margin: 0;
+  padding: 8px 16px;
+  line-height: 1.5;
   cursor: pointer;
   display: flex;
   flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.messageHeader .contactInitials,
+.messageHeader .contactAvatar {
+  flex: none;
+  align-self: center;
+}
+
+.messageHeader.expanded {
+  padding-block: 12px;
 }
 
 .author {
   font-weight: bold;
   margin-inline-end: 0.3rem;
+  color: light-dark(#202124, #e8eaed);
+}
+
+.message:not(.expanded) .author {
+  font-weight: 600;
 }
 
 .to,
@@ -325,9 +352,29 @@ html[dir="rtl"] .dropDown .arrow {
   min-width: 1.68em;
   border-radius: 0.84em;
   text-align: center;
+  vertical-align: middle;
   color: #fff;
+  background-color: #6b7f98;
+  background-image: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.14),
+    rgba(0, 0, 0, 0.08)
+  );
   background-size: cover;
   background-position: center;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+}
+
+.contactInitials {
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  /* Re-scale line-height/width for the reduced font-size so the circle
+     stays 1.68em of the surrounding text. */
+  line-height: calc(1.68 / 0.72);
+  min-width: 2.33em;
+  padding-inline: 0.2em;
+  box-sizing: border-box;
 }
 
 .authorInfoContainer {
@@ -411,7 +458,7 @@ html[dir="rtl"] .dropDown .arrow {
 }
 
 .message .messageBody {
-  padding: 0 10px;
+  padding: 0 16px 8px;
 }
 
 .message.with-details .messageBody {

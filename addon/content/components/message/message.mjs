@@ -298,7 +298,7 @@ export class Message extends React.PureComponent {
     return React.createElement(
       "li",
       {
-        className: "message",
+        className: `message${this.props.message.expanded ? " expanded" : ""}`,
         ref: (li) => {
           this.li = li;
           this.props.setRef(li);

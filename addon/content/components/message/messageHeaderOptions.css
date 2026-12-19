@@ -20,6 +20,11 @@
 
 .options > .date > span {
   padding-inline-end: 0.5ch;
+  /* Gmail-style date column: small, gray, right-aligned */
+  font-size: 12px;
+  color: light-dark(#5f6368, #9aa0a6);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .attachmentIcon {
