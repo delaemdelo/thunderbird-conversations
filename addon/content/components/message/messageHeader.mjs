@@ -322,15 +322,6 @@ export function MessageHeader({
     React.createElement(
       "div",
       { className: "shrink-box" },
-      React.createElement(
-        "button",
-        {
-          className: `star ${starred ? "starred" : ""}`,
-          title: starTitle,
-          onClick: onClickStar,
-        },
-        React.createElement("svg-icon", { "aria-hidden": true, hash: "star" })
-      ),
       !!from &&
         React.createElement(
           React.Fragment,
@@ -379,6 +370,15 @@ export function MessageHeader({
         isdraft: isDraft,
       },
       React.createElement("span", { title: fullDate, slot: "date" }, date)
+    ),
+    React.createElement(
+      "button",
+      {
+        className: `star ${starred ? "starred" : ""}`,
+        title: starTitle,
+        onClick: onClickStar,
+      },
+      React.createElement("svg-icon", { "aria-hidden": true, hash: "star" })
     )
   );
 }

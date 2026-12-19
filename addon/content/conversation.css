@@ -209,6 +209,41 @@ linkified-subject {
   gap: 8px;
 }
 
+/* Gmail-like columns: [avatar | name | snippet] flex, then date, star,
+   actions right-aligned. */
+.messageHeader .shrink-box {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.messageHeader .star {
+  flex: none;
+  order: 3;
+}
+
+.messageHeader message-header-options {
+  flex: none;
+  order: 2;
+}
+
+/* Sender name as an aligned column, like Gmail's sender column. */
+.message:not(.expanded) .author {
+  display: inline-block;
+  min-width: 14rem;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Gmail shows only the name in the collapsed list; the email appears in
+   the expanded view. */
+.message:not(.expanded) .smallEmail {
+  display: none;
+}
+
 .messageHeader .contactInitials,
 .messageHeader .contactAvatar {
   flex: none;

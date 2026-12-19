@@ -97,3 +97,27 @@ Fallback не срабатывал, если у отправителя нет co
 - есть contactId → фото из адресной книги, при null → remote fallback;
 - нет contactId → сразу remote fallback;
 - dispatch только если URL реально получен (иначе остаются инициалы).
+
+---
+
+## Gmail-стиль интерфейса (19 декабря, ветка ui/smaller-avatar)
+
+### Анализ Gmail
+- Сообщения — карточки: свернутые на светло-сером фоне, развернутые на белом;
+  без видимых рамок, радиус ~8px, зазор 2px.
+- Заголовок: аватар + имя (полужирное) + серый сниппет в одну строку;
+  выравнивание по центру по вертикали.
+- Дата — справа, мелким серым шрифтом, tabular-nums (не прыгает).
+- Развернутое письмо: белый фон, больше воздуха (padding 12px).
+
+### Реализация
+- `conversation.css`: `.message` — серый фон для свернутых, белый для
+  `.expanded` (класс добавляется в message.mjs), border прозрачный/тонкий
+  при hover, радиус 8px; `.messageHeader` — padding 8/16px, align-items
+  center, gap 8px; `.author` — цвет #202124; `.messageBody` — padding 16px.
+- `messageHeaderOptions.css`: дата — 12px, серый #5f6368, nowrap,
+  tabular-nums.
+- `message.mjs`: класс `expanded` на карточке сообщения.
+
+### Проверка
+- `npm run build` — compiled successfully; класс в stub.bundle.js ✅
