@@ -27,6 +27,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The date slot must never be squeezed out by the flexing shrink-box. */
+.options > .date {
+  flex: none;
+  overflow: visible;
+}
+
 .attachmentIcon {
   color: var(--dull-foreground-color);
 }

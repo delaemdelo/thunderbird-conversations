@@ -219,6 +219,9 @@ linkified-subject {
   align-items: center;
   flex: 1;
   min-width: 0;
+  /* Gap between the avatar and the author name (they both live inside
+     the shrink-box). */
+  gap: 12px;
 }
 
 .messageHeader .star {
