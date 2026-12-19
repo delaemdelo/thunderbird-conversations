@@ -66,6 +66,21 @@ class ComposeWidget extends HTMLElement {
     sendBtn.addEventListener("click", () => {
       this.#sendMsg().catch(console.error);
     });
+
+    // Ctrl/Cmd-Enter sends the message, matching Thunderbird's compose
+    // accelerator and the documented quick reply shortcut. Keydown events
+    // are composed, so this also catches keys typed into the nested
+    // text-box/text-area renderers.
+    this.addEventListener("keydown", (event) => {
+      if (
+        event.key === "Enter" &&
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey
+      ) {
+        event.preventDefault();
+        this.#sendMsg().catch(console.error);
+      }
+    });
     let sendStatus = /** @type {HTMLDivElement} */ (
       this.shadowRoot.querySelector(".sendStatus")
     );
