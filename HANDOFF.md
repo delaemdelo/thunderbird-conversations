@@ -189,3 +189,17 @@ action-button. Исправлено в messageActionButton.css:
 помогали. Решение: background-скрипт (там host_permissions работают)
 загружает аватар через fetch, конвертирует в data:image/png;base64 и
 отдаёт в UI через browser._background.request({type: "fetchAvatar"}).
+
+
+## Latest: avatar render verification (commit c48b930a)
+Symptom "gray circle instead of image" fixed with two changes:
+1. `contacts.mjs`: `loadRemoteAvatar` now probe-loads each candidate via
+   `new Image()` (`probeImage`) before it reaches the UI. Order per
+   candidate: direct URL -> data URL via background fetch (both probed).
+   If nothing renders -> initials. A non-rendering avatar can no longer
+   produce a gray `.contactAvatar` circle.
+2. `background.mjs` `fetchAvatar`: `throw` on `!response.ok` (was
+   `return null`), so the Gravatar -> Libravatar -> favicon chain
+   continues to the next candidate.
+Build OK, XPI updated (conversations.xpi, ~779 KB).
+

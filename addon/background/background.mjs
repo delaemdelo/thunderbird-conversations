@@ -94,7 +94,9 @@ requestHandlers.push(async (msg) => {
           cache: "force-cache",
         });
         if (!response.ok) {
-          return null;
+          // Throw (don't return null) so the caller's candidate chain
+          // continues with the next avatar source.
+          throw new Error("HTTP " + response.status);
         }
         const blob = await response.blob();
         // Convert to a data URL so it can be used inside the chrome:// doc.

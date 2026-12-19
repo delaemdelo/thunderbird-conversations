@@ -47,30 +47,48 @@ function remoteAvatarCandidates(email) {
 
 /**
  * Tries to load a remote avatar for the email. Resolves with the first URL
- * that successfully loads as an image, or null if none do.
- *
- * @param {string} email
- * @returns {Promise<string?>}
+ * Probe-loads a URL as an image in the current document context. Resolves
+ * with the URL if it actually renders, rejects otherwise. This guarantees
+ * the UI never receives an avatar that shows up as a gray circle.
  */
+function probeImage(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(url);
+    img.onerror = () => reject(new Error(`image failed: ${url}`));
+    img.src = url;
+  });
+}
+
+/**
+ * Fetches the URL via the background script, which has host_permissions for
+ * the avatar hosts, and returns it as a data URL.
+ */
+function fetchViaBackground(url) {
+  return browser._background
+    .request({ type: "fetchAvatar", payload: { url } })
+    .then((dataUrl) => {
+      if (!dataUrl) {
+        throw new Error("fetch failed");
+      }
+      return dataUrl;
+    });
+}
+
 function loadRemoteAvatar(email) {
   return remoteAvatarCandidates(email)
     .then(
       (candidates) =>
         candidates.reduce(
           (chain, url) =>
-            chain.catch(
-              () =>
-                // Load via the background script: the conversation window is a
-                // chrome:// document whose CSP blocks remote images, while the
-                // background script has host_permissions for the avatar hosts.
-                browser._background
-                  .request({ type: "fetchAvatar", payload: { url } })
-                  .then((dataUrl) => {
-                    if (!dataUrl) {
-                      throw new Error("fetch failed");
-                    }
-                    return dataUrl;
-                  })
+            chain.catch(() =>
+              // 1. Try loading the remote URL directly (works when the
+              // document has no CSP blocking remote images).
+              probeImage(url)
+                // 2. Fall back to a data URL fetched by the background
+                // script (bypasses CSP). The probe verifies the data URL
+                // actually renders before we use it.
+                .catch(() => fetchViaBackground(url).then(probeImage))
             ),
           Promise.reject()
         )
