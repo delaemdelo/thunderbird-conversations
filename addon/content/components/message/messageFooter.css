@@ -1,7 +1,4 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
-
+/* Gmail-style footer: normal-sized buttons at the bottom left. */
 .messageFooter:after {
   content: " ";
   display: block;
@@ -11,5 +8,26 @@
 }
 
 .footerActions {
-  float: inline-end;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 4px;
+}
+
+.footerActions action-button {
+  font-size: 1.1rem;
+}
+
+.footerActions action-button button {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.footerActions action-button button:hover {
+  background-color: rgba(0, 0, 0, 0.06);
 }

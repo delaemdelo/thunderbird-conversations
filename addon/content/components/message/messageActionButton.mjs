@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import { messageUtils } from "../../reducer/messageUtils.mjs";
+import { summaryActions } from "../../reducer/reducerSummary.mjs";
 
 const ActionsToInfoMap = {
   draft: {
@@ -28,6 +29,14 @@ const ActionsToInfoMap = {
   forward: {
     title: "action.forward",
     icon: "forward",
+  },
+  print: {
+    title: "message.printConversation",
+    icon: "print",
+  },
+  print: {
+    title: "message.printConversation",
+    icon: "print",
   },
   archive: {
     title: "action.archive",
@@ -151,6 +160,12 @@ export class ActionButton extends HTMLElement {
         break;
       case "forward":
         messageUtils.forwardMessage(msgId, shiftKey).catch(console.error);
+        break;
+      case "print":
+        // Like Gmail: print the whole conversation.
+        messageUtils.store
+          .dispatch(summaryActions.printConversation())
+          .catch(console.error);
         break;
       case "editAsNew":
         messageUtils.editAsNew(msgId, shiftKey).catch(console.error);

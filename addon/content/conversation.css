@@ -732,3 +732,8 @@ html[dir="rtl"] .dropDown .arrow {
   opacity: 1;
   visibility: visible;
 }
+
+/* Footer Forward/Print links are replaced by the message footer buttons. */
+conversation-footer {
+  display: none !important;
+}

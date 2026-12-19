@@ -15,13 +15,24 @@ button.dropDown {
 }
 
 button.footerActions {
-  font-size: 120%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  font-size: 1.1rem;
   color: var(--dull-foreground-color);
-  width: 2em;
-  height: 2em;
-  border-radius: 1em;
+  border: 1px solid light-dark(#dadce0, #4a4a4f);
+  border-radius: 4px;
   cursor: pointer;
-  padding: 0;
+  padding: 5px 12px;
+  white-space: nowrap;
+}
+
+button.footerActions svg-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 
 button.header {
@@ -33,7 +44,11 @@ button.header {
 }
 
 button:hover.footerActions,
-button:focus.footerActions,
+button:focus.footerActions {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: inherit;
+}
+
 button:hover.header,
 button:focus.header {
   color: -moz-CellHighlight;

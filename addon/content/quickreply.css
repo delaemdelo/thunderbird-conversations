@@ -50,3 +50,9 @@
 .replyBox.replyList {
   margin-inline-start: 10px;
 }
+
+/* The footer Reply button replaces the full-width collapsed bar. */
+.replyBoxWrapper,
+.replyBox {
+  display: none !important;
+}

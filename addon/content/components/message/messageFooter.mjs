@@ -22,11 +22,9 @@ export class MessageFooter extends HTMLElement {
           <link rel="stylesheet" href="../content/components/message/messageFooter.css?v=1" />
           <div class="messageFooter">
             <div class="footerActions">
-              <action-button type="draft" additionalclass="footerActions"></action-button>
-              <action-button type="reply" additionalclass="footerActions"></action-button>
-              <action-button type="replyAll" additionalclass="footerActions"></action-button>
-              <action-button type="replyList" additionalclass="footerActions"></action-button>
-              <action-button type="forward" additionalclass="footerActions"></action-button>
+              <action-button type="reply" showstring="true" additionalclass="footerActions"></action-button>
+              <action-button type="forward" showstring="true" additionalclass="footerActions"></action-button>
+              <action-button type="print" showstring="true" additionalclass="footerActions"></action-button>
             </div>
           </div>
           </template>
@@ -80,35 +78,10 @@ export class MessageFooter extends HTMLElement {
    * Updates the visibility of the buttons.
    */
   updateButtons() {
-    let isDraft = this.hasAttribute("is-draft");
-    let multipleRecipients = this.hasAttribute("multiple-recipients");
-    let recipientsIncludeLists = this.hasAttribute("recipients-include-lists");
-
-    let button = /** @type {HTMLButtonElement} */ (
-      this.shadowRoot.querySelector("action-button[type='draft']")
-    );
-    button.style.display = isDraft ? "revert" : "none";
-
-    button = /** @type {HTMLButtonElement} */ (
-      this.shadowRoot.querySelector("action-button[type='reply']")
-    );
-    button.style.display = isDraft ? "none" : "revert";
-
-    button = /** @type {HTMLButtonElement} */ (
-      this.shadowRoot.querySelector("action-button[type='replyAll']")
-    );
-    button.style.display = isDraft || !multipleRecipients ? "none" : "revert";
-
-    button = /** @type {HTMLButtonElement} */ (
-      this.shadowRoot.querySelector("action-button[type='replyList']")
-    );
-    button.style.display =
-      isDraft || !recipientsIncludeLists ? "none" : "revert";
-
-    button = /** @type {HTMLButtonElement} */ (
-      this.shadowRoot.querySelector("action-button[type='forward']")
-    );
-    button.style.display = isDraft ? "none" : "revert";
-  }
+    // Gmail-style footer: a single row of three buttons, hidden for drafts.
+    this.shadowRoot
+      .querySelector(".footerActions")
+      .style.display = this.hasAttribute("is-draft") ? "none" : "flex";
+    }
 }
 customElements.define("message-footer", MessageFooter);
