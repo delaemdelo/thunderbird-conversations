@@ -216,3 +216,12 @@ static: address-book photo if present, otherwise colored initials.
   seccdn.libravatar.org, icons.duckduckgo.com.
 Build OK, XPI updated (~777 KB).
 
+
+## PROJECT CLOSED (2026-12-19)
+All tasks completed and confirmed working by the user:
+- Ctrl/Cmd-Enter quick reply send
+- Static avatars (address-book photo or initials) — remote lookup removed
+- Gmail-style UI: flat list, compact header, footer buttons, quote pill
+- Final XPI: conversations.xpi (v4.3.18, ~777 KB), built from main @ 00a2f1d6
+Upstream PR candidate identified: d5a96d37 (Ctrl/Cmd-Enter, +15 lines in
+composeWidget.mjs) — not submitted, user decided to keep it local.
