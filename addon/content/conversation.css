@@ -320,9 +320,10 @@ html[dir="rtl"] .dropDown .arrow {
 .contactInitials,
 .contactAvatar {
   display: inline-block;
-  line-height: 2.4;
-  min-width: 2.4em;
-  border-radius: 1.2em;
+  /* 30% smaller than the original 2.4em/1.2em sizing */
+  line-height: 1.68;
+  min-width: 1.68em;
+  border-radius: 0.84em;
   text-align: center;
   color: #fff;
   background-size: cover;
