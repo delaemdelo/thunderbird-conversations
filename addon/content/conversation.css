@@ -171,26 +171,29 @@ linkified-subject {
 }
 
 .message {
-  margin: 0 10px 2px;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  margin: 0;
+  border: none;
+  border-radius: 0;
   list-style-type: none;
-  background-color: light-dark(#f2f2f2, rgb(43, 43, 47));
+  background-color: transparent;
+  border-bottom: 1px solid light-dark(#e8eaed, #3c3c40);
+}
+
+.message:last-child {
+  border-bottom: none;
 }
 
 .message.expanded,
 .message.with-details {
   background-color: var(--application-background-color);
-  border-color: var(--border-color);
 }
 
 .message:hover {
-  border-color: light-dark(#dadce0, #4a4a4f);
+  background-color: light-dark(#f8f9fa, rgb(43, 43, 47));
 }
 
 .message:focus {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-  /* force shadow to the front */
+  box-shadow: none;
   position: relative;
 }
 
@@ -226,6 +229,7 @@ linkified-subject {
 .messageHeader message-header-options {
   flex: none;
   order: 2;
+  margin-inline-end: 16px;
 }
 
 /* Sender name as an aligned column, like Gmail's sender column. */
@@ -389,15 +393,17 @@ html[dir="rtl"] .dropDown .arrow {
   text-align: center;
   vertical-align: middle;
   color: #fff;
-  background-color: #6b7f98;
+  /* Muted, Gmail-like palette: desaturated via color-mix when the contact
+     has its own color. */
+  background-color: #8a94a3;
   background-image: linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.14),
-    rgba(0, 0, 0, 0.08)
+    rgba(255, 255, 255, 0.1),
+    rgba(0, 0, 0, 0.06)
   );
   background-size: cover;
   background-position: center;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+  filter: saturate(0.55) opacity(0.9);
 }
 
 .contactInitials {
