@@ -151,3 +151,16 @@ Fallback не срабатывал, если у отправителя нет co
   gap: 12px внутрь .shrink-box.
 - Время пропадало: колонку даты сжимал flex (сниппет длиннее) —
   .options > .date получил flex: none.
+
+### Итерация 4 (разъехавшийся футер)
+Причина разъезда: button.footerActions в messageActionButton.css был
+иконочным (2em x 2em, padding 0), текст из showstring переносился под
+иконку. Стилизация из messageFooter.css не действует — кнопка в shadow DOM
+action-button. Исправлено в messageActionButton.css:
+- button.footerActions: inline-flex, gap 6px, nowrap, padding 5/12,
+  рамка + радиус 4px (Gmail-кнопка);
+- svg-icon 16px, flex: none.
+Убрано дублирование:
+- .replyBox (полоса «Ответить» во всю ширину) скрыта — Reply есть в футере;
+- conversation-footer (синие ссылки «Переслать/Распечатать») скрыт —
+  Forward/Print есть в футере.

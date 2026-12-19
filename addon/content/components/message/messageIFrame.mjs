@@ -55,9 +55,17 @@ function createToggleForNode(
   toggle.style.color = linkColor;
   toggle.style.fontSize = smallSize.toString();
   toggle.classList.add(...linkClass.split(/\s/));
+  // Gmail-style black pill with a border, in both collapsed and expanded
+  // states.
+  toggle.style.backgroundColor = "#1a1a1a";
+  toggle.style.color = "#fff";
+  toggle.style.border = "1px solid #8a8a8a";
+  toggle.style.borderRadius = "999px";
+  toggle.style.padding = "2px 12px";
+  toggle.style.margin = "4px 0";
 
   function show() {
-    toggle.textContent = `- ${toggle.getAttribute("hide-text")} -`;
+    toggle.textContent = toggle.getAttribute("hide-text");
     toggle.setAttribute("state", "visible");
     node.style.display = "";
     // The callback may want to do something with the size of the revealed node, so call the callback after it's visible
@@ -65,7 +73,7 @@ function createToggleForNode(
   }
 
   function hide() {
-    toggle.textContent = `- ${toggle.getAttribute("show-text")} -`;
+    toggle.textContent = toggle.getAttribute("show-text");
     toggle.setAttribute("state", "hidden");
     // The callback may want to do something with the size of the revealed node, so call the callback before it's hidden
     onToggle(false, node);
