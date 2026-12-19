@@ -182,3 +182,10 @@ action-button. Исправлено в messageActionButton.css:
 ### Итерация 7
 Пилюля цитат всегда «•••» (и свернуто, и развернуто) — без слов.
 Фон светло-серый #e8eaed.
+
+### Итерация 8: CSP-обход для аватаров (корневая причина)
+Переписка рендерится в chrome:// документе (stub.html) — его CSP блокирует
+загрузку внешних картинок через new Image(), поэтому host_permissions не
+помогали. Решение: background-скрипт (там host_permissions работают)
+загружает аватар через fetch, конвертирует в data:image/png;base64 и
+отдаёт в UI через browser._background.request({type: "fetchAvatar"}).

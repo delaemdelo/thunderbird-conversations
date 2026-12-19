@@ -60,12 +60,17 @@ function loadRemoteAvatar(email) {
           (chain, url) =>
             chain.catch(
               () =>
-                new Promise((resolve, reject) => {
-                  let img = new Image();
-                  img.onload = () => resolve(url);
-                  img.onerror = reject;
-                  img.src = url;
-                })
+                // Load via the background script: the conversation window is a
+                // chrome:// document whose CSP blocks remote images, while the
+                // background script has host_permissions for the avatar hosts.
+                browser._background
+                  .request({ type: "fetchAvatar", payload: { url } })
+                  .then((dataUrl) => {
+                    if (!dataUrl) {
+                      throw new Error("fetch failed");
+                    }
+                    return dataUrl;
+                  })
             ),
           Promise.reject()
         )
