@@ -57,8 +57,8 @@ function createToggleForNode(
   toggle.classList.add(...linkClass.split(/\s/));
   // Gmail-style black pill with a border, in both collapsed and expanded
   // states.
-  toggle.style.backgroundColor = "#1a1a1a";
-  toggle.style.color = "#fff";
+  toggle.style.backgroundColor = "#e8eaed";
+  toggle.style.color = "#202124";
   toggle.style.border = "1px solid #8a8a8a";
   toggle.style.borderRadius = "999px";
   toggle.style.padding = "2px 12px";
@@ -543,8 +543,8 @@ export class MessageIFrame extends React.Component {
         const quoteLength = await getQuoteLength(blockquote);
         if (quoteLength > this.props.prefs.hideQuoteLength) {
           createToggleForNode(blockquote, {
-            hideText: browser.i18n.getMessage("messageBody.hideQuotedText"),
-            showText: "\u2022\u2022\u2022",
+            hideText: "\u2022\u2022\u2022",
+            showText: browser.i18n.getMessage("messageBody.hideQuotedText"),
             linkClass: "showhidequote",
             smallSize: this.props.prefs.tweakChrome
               ? this.props.defaultFontSize * this.props.tenPxFactor * 1.1
