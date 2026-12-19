@@ -6,6 +6,70 @@ import { getInitials } from "../esmodules/utils.mjs";
 import { messageActions } from "./reducerMessages.mjs";
 
 /**
+ * Remote avatar fallbacks, applied automatically when the address book has
+ * no photo for the contact. Transparent to the user.
+ *
+ * Gravatar/Libravatar key on the SHA-256 of the lowercased email address.
+ * The favicon fallback only exposes the domain, not the address.
+ */
+function sha256Hex(str) {
+  return crypto.subtle
+    .digest("SHA-256", new TextEncoder().encode(str))
+    .then((buf) =>
+      Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("")
+    );
+}
+
+/**
+ * Candidate avatar URLs for the email, in priority order.
+ *
+ * @param {string} email
+ */
+function remoteAvatarCandidates(email) {
+  if (!email || !email.includes("@")) {
+    return Promise.resolve([]);
+  }
+  let hash = sha256Hex(email.trim().toLowerCase());
+  let domain = email.split("@")[1].toLowerCase();
+  return hash.then((h) => [
+    `https://gravatar.com/avatar/${h}?d=404&s=48`,
+    `https://seccdn.libravatar.org/avatar/${h}?d=404&s=48`,
+    `https://icons.duckduckgo.com/ip3/${domain}.ico`,
+  ]);
+}
+
+/**
+ * Tries to load a remote avatar for the email. Resolves with the first URL
+ * that successfully loads as an image, or null if none do.
+ *
+ * @param {string} email
+ * @returns {Promise<string?>}
+ */
+function loadRemoteAvatar(email) {
+  return remoteAvatarCandidates(email)
+    .then(
+      (candidates) =>
+        candidates.reduce(
+          (chain, url) =>
+            chain.catch(
+              () =>
+                new Promise((resolve, reject) => {
+                  let img = new Image();
+                  img.onload = () => resolve(url);
+                  img.onerror = reject;
+                  img.src = url;
+                })
+            ),
+          Promise.reject()
+        )
+    )
+    .catch(() => null);
+}
+
+
+/**
  * Adds necessary information for display contacts.
  *
  * @param {object} root0
@@ -267,23 +331,33 @@ export function getContactPhoto(msgId, contactId, dispatch) {
 export async function getContactPhotos(enrichedMsgs, dispatch) {
   for (let msg of enrichedMsgs) {
     let from = msg.from;
-    if (
-      !from ||
-      !from.contactId ||
-      // No need to load if we already have the avatar.
-      from.avatar
-    ) {
+    if (!from || from.avatar) {
       continue;
     }
 
-    contactMap.get(from.contactId).then((url) => {
-      dispatch(
-        messageActions.addContactPhoto({
-          id: msg.id,
-          contactId: msg.from.contactId,
-          url,
-        })
-      );
-    }, console.error);
+    // Resolve the address-book photo if there is a contact; otherwise fall
+    // back to a remote avatar (Gravatar -> Libravatar -> domain favicon),
+    // transparently. Works even when the contact is not in the address book
+    // (no contactId).
+    let urlPromise = from.contactId
+      ? contactMap.get(from.contactId).then((url) => {
+          return url ?? loadRemoteAvatar(from.email);
+        }, console.error)
+      : loadRemoteAvatar(from.email);
+
+    urlPromise
+      .then((resolvedUrl) => {
+        if (!resolvedUrl) {
+          return;
+        }
+        dispatch(
+          messageActions.addContactPhoto({
+            id: msg.id,
+            contactId: from.contactId,
+            url: resolvedUrl,
+          })
+        );
+      })
+      .catch(console.error);
   }
 }
