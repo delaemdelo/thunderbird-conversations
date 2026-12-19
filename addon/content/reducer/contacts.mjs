@@ -6,105 +6,6 @@ import { getInitials } from "../esmodules/utils.mjs";
 import { messageActions } from "./reducerMessages.mjs";
 
 /**
- * Remote avatar fallbacks, applied automatically when the address book has
- * no photo for the contact. Transparent to the user.
- *
- * Gravatar/Libravatar key on the SHA-256 of the lowercased email address.
- * The favicon fallback only exposes the domain, not the address.
- */
-function sha256Hex(str) {
-  if (!globalThis.crypto?.subtle) {
-    // Not a secure context — skip the hash-based services, the favicon
-    // fallback (no hashing needed) will still be tried.
-    return Promise.reject(new Error("crypto.subtle unavailable"));
-  }
-  return crypto.subtle
-    .digest("SHA-256", new TextEncoder().encode(str))
-    .then((buf) =>
-      Array.from(new Uint8Array(buf))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("")
-    );
-}
-
-/**
- * Candidate avatar URLs for the email, in priority order.
- *
- * @param {string} email
- */
-function remoteAvatarCandidates(email) {
-  if (!email || !email.includes("@")) {
-    return Promise.resolve([]);
-  }
-  let hash = sha256Hex(email.trim().toLowerCase());
-  let domain = email.split("@")[1].toLowerCase();
-  return hash.then((h) => [
-    `https://gravatar.com/avatar/${h}?d=404&s=48`,
-    `https://seccdn.libravatar.org/avatar/${h}?d=404&s=48`,
-    `https://icons.duckduckgo.com/ip3/${domain}.ico`,
-  ]);
-}
-
-/**
- * Tries to load a remote avatar for the email. Resolves with the first URL
- * Probe-loads a URL as an image in the current document context. Resolves
- * with the URL if it actually renders, rejects otherwise. This guarantees
- * the UI never receives an avatar that shows up as a gray circle.
- */
-function probeImage(url) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(url);
-    img.onerror = () => reject(new Error(`image failed: ${url}`));
-    img.src = url;
-  });
-}
-
-/**
- * Fetches the URL via the background script, which has host_permissions for
- * the avatar hosts, and returns it as a data URL.
- */
-function fetchViaBackground(url) {
-  return browser._background
-    .request({ type: "fetchAvatar", payload: { url } })
-    .then((dataUrl) => {
-      if (!dataUrl) {
-        throw new Error("fetch failed");
-      }
-      return dataUrl;
-    });
-}
-
-function loadRemoteAvatar(email) {
-  return remoteAvatarCandidates(email)
-    .then(
-      (candidates) =>
-        candidates.reduce(
-          (chain, url) =>
-            chain.catch(() =>
-              // 1. Try loading the remote URL directly (works when the
-              // document has no CSP blocking remote images).
-              probeImage(url)
-                // 2. Fall back to a data URL fetched by the background
-                // script (bypasses CSP). The probe verifies the data URL
-                // actually renders before we use it.
-                .catch(() => fetchViaBackground(url).then(probeImage))
-            ),
-          Promise.reject()
-        )
-    )
-    .catch((ex) => {
-      console.debug(
-        "conversations: no remote avatar for",
-        email,
-        ex?.message ?? ""
-      );
-      return null;
-    });
-}
-
-
-/**
  * Adds necessary information for display contacts.
  *
  * @param {object} root0
@@ -370,15 +271,11 @@ export async function getContactPhotos(enrichedMsgs, dispatch) {
       continue;
     }
 
-    // Resolve the address-book photo if there is a contact; otherwise fall
-    // back to a remote avatar (Gravatar -> Libravatar -> domain favicon),
-    // transparently. Works even when the contact is not in the address book
-    // (no contactId).
+    // Only the address-book photo is used; contacts without one get
+    // their initials.
     let urlPromise = from.contactId
-      ? contactMap.get(from.contactId).then((url) => {
-          return url ?? loadRemoteAvatar(from.email);
-        }, console.error)
-      : loadRemoteAvatar(from.email);
+      ? contactMap.get(from.contactId)
+      : Promise.resolve(null);
 
     urlPromise
       .then((resolvedUrl) => {

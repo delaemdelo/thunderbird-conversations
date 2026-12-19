@@ -203,3 +203,16 @@ Symptom "gray circle instead of image" fixed with two changes:
    continues to the next candidate.
 Build OK, XPI updated (conversations.xpi, ~779 KB).
 
+
+## Latest: remote avatars removed (simplification)
+Per user request, internet avatar lookup (Gravatar -> Libravatar ->
+DuckDuckGo favicon) has been fully removed. Avatars are now simple and
+static: address-book photo if present, otherwise colored initials.
+- `contacts.mjs`: deleted sha256Hex, remoteAvatarCandidates, probeImage,
+  fetchViaBackground, loadRemoteAvatar; getContactPhotos only resolves
+  the address-book photo (null when no contactId).
+- `background.mjs`: removed the "fetchAvatar" request handler case.
+- `manifest.json`: removed host_permissions for gravatar.com,
+  seccdn.libravatar.org, icons.duckduckgo.com.
+Build OK, XPI updated (~777 KB).
+

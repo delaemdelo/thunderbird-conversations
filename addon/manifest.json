@@ -149,11 +149,5 @@
       },
       "description": "Open the quick compose window"
     }
-  },
-  "host_permissions": [
-    "https://gravatar.com/*",
-    "https://*.gravatar.com/*",
-    "https://seccdn.libravatar.org/*",
-    "https://icons.duckduckgo.com/*"
-  ]
+  }
 }
